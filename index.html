@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>東華問答小幫手</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<style>
+  :root {
+    --navy: #0e4f6b; --navy-2: #2b6782; --navy-soft: #dce9f0;
+    --bg: #f6f1ea; --paper: #ffffff; --card: #f6f0e8; --ink: #1d2b33; --muted: #5d6870;
+    --line: #e7ddd0; --accent: #0e4f6b; --orange: #e8673c;
+    --warn: #9a4a1c; --warn-soft: #fcebe1;
+    --serif: "Noto Serif TC", "Source Han Serif TC", "PMingLiU", serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; line-height: 1.7; }
+  a { color: var(--navy); }
+
+  /* 頂端深藍列 + 山形波浪 */
+  .topbar { background: var(--navy); color: #fff; position: relative; padding-bottom: 46px; }
+  .topbar::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 46px; background: var(--bg);
+    clip-path: polygon(0 70%, 8% 40%, 16% 62%, 26% 20%, 37% 55%, 47% 30%, 58% 60%, 68% 15%, 79% 50%, 90% 28%, 100% 55%, 100% 100%, 0 100%); }
+  .topbar::before { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 46px; background: var(--navy-2);
+    clip-path: polygon(0 45%, 10% 15%, 21% 40%, 33% 5%, 44% 35%, 55% 10%, 66% 38%, 77% 0, 88% 30%, 100% 12%, 100% 100%, 0 100%); }
+  .topbar-in { max-width: 1100px; margin: 0 auto; padding: 14px 24px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  header { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-family: var(--serif); font-weight: 900; font-size: 28px; letter-spacing: .03em; color: #fff; }
+  header span { color: rgba(255,255,255,.78); font-size: 14px; }
+  nav { display: flex; gap: 6px; }
+  nav button { border: 0; background: none; padding: 10px 18px; font: inherit; font-size: 17px; font-weight: 500; color: rgba(255,255,255,.88);
+    border-radius: 12px; cursor: pointer; }
+  nav button:hover { background: rgba(255,255,255,.08); }
+  nav button.on { background: var(--navy-2); color: #fff; font-weight: 700; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 18px 24px 150px; }
+  .topics, #chat { max-width: 1100px; }
+  #chat { margin-top: 28px !important; display: flex; flex-direction: column; gap: 16px; max-width: 860px; margin: 0 auto; }
+  .me { align-self: flex-end; background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 18px 18px 4px 18px; max-width: 80%; font-weight: 500; }
+  .bot { align-self: stretch; background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 22px 26px; }
+  .bot h3 { margin: 2px 0 8px; font-family: var(--serif); font-weight: 700; font-size: 22px; letter-spacing: .02em; }
+  .tag { display: inline-block; background: var(--navy-soft); color: var(--navy); font-size: 13px; padding: 3px 12px; border-radius: 99px; margin-bottom: 6px; font-weight: 700; }
+  .bot p { margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 4px; font-size: 14px; background: var(--card); border-radius: 12px; overflow: hidden; }
+  th, td { text-align: left; padding: 8px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+  tr:first-child th, tr:first-child td { border-top: 0; }
+  th:first-child, td:first-child { white-space: nowrap; }
+  th { color: var(--muted); font-weight: 500; font-size: 13px; }
+  td a { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+  .sub { font-family: var(--serif); font-size: 16px; color: var(--ink); margin: 16px 0 4px; font-weight: 700; }
+  .steps { margin: 4px 0 8px; padding-left: 24px; }
+  .steps li { margin: 5px 0; padding-left: 4px; }
+  .steps li::marker { color: var(--orange); font-weight: 700; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 6px; }
+  .go { background: var(--paper); color: var(--navy); border: 1px solid var(--line); text-decoration: none; font-size: 15px; font-weight: 700;
+    padding: 10px 16px; border-radius: 14px; transition: border-color .15s, box-shadow .15s; }
+  .go:hover { border-color: var(--navy); box-shadow: 0 4px 14px rgba(14,79,107,.12); }
+  .note { background: var(--warn-soft); color: var(--warn); border-radius: 12px; padding: 9px 14px; font-size: 14px; margin-top: 12px; }
+  .src { font-size: 13px; color: var(--muted); margin-top: 12px; word-break: break-all; }
+  .src a { color: var(--muted); }
+  .more { margin-top: 14px; font-size: 14px; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip { border: 0; background: var(--navy-soft); border-radius: 99px; padding: 7px 16px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; color: var(--ink); }
+  .chip:hover { background: var(--navy); color: #fff; }
+
+  form { position: fixed; left: 0; right: 0; bottom: 0; background: linear-gradient(rgba(246,241,234,0), var(--bg) 35%); padding: 26px 24px 22px; }
+  .bar { max-width: 860px; margin: 0 auto; display: flex; gap: 10px; }
+  .bar input { flex: 1; border: 1px solid var(--line); outline: 0; font: inherit; font-size: 17px; padding: 13px 20px; background: #fff;
+    border-radius: 14px; box-shadow: 0 6px 20px rgba(14,79,107,.08); }
+  .bar input:focus { border-color: var(--navy); }
+  .bar button { border: 0; background: var(--orange); color: #fff; font: inherit; font-size: 17px; font-weight: 700; padding: 0 26px; border-radius: 14px; cursor: pointer; }
+  .bar button:hover { filter: brightness(1.06); }
+
+  .topics { margin: 6px 0 4px; }
+  .topics h2 { font-family: var(--serif); font-weight: 900; font-size: 30px; margin: 0; letter-spacing: .02em; }
+  .topics > p { margin: 2px 0 16px; color: var(--muted); font-size: 15px; }
+  .tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .tcard { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px 16px; cursor: pointer;
+    display: flex; flex-direction: column; transition: border-color .15s, box-shadow .15s; }
+  .tcard:hover { border-color: var(--navy); box-shadow: 0 6px 18px rgba(14,79,107,.1); }
+  .tcard h4 { margin: 0 0 6px; font-family: var(--serif); font-weight: 700; font-size: 21px; }
+  .tcard .who { color: var(--muted); font-size: 14.5px; flex: 1; }
+  .tcard .acts { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .tbtn { border: 0; background: var(--navy-soft); color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; padding: 7px 15px; border-radius: 99px; cursor: pointer; }
+  .tbtn:hover { background: var(--navy); color: #fff; }
+  .tcount { font-size: 13px; color: var(--muted); align-self: center; }
+  .systems { margin-top: 40px; }
+  .systems h2 { font-family: var(--serif); font-weight: 900; font-size: 30px; margin: 0; letter-spacing: .02em; }
+  .systems > p { margin: 2px 0 16px; color: var(--muted); font-size: 15px; }
+  .sgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+  .scard { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; text-decoration: none;
+    transition: border-color .15s, box-shadow .15s; }
+  .scard:hover { border-color: var(--navy); box-shadow: 0 6px 18px rgba(14,79,107,.1); }
+  .scard b { display: block; color: var(--navy); font-size: 17px; font-weight: 700; }
+  .scard span { display: block; color: var(--muted); font-size: 14px; margin-top: 4px; line-height: 1.6; }
+  .sos { margin-top: 28px; background: var(--orange); color: #fff; border-radius: 18px; padding: 18px 28px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 32px; font-size: 17px; font-weight: 500; }
+  .sos b { font-family: var(--serif); font-weight: 900; font-size: 22px; letter-spacing: .04em; }
+  .sos a { color: #fff; text-decoration: none; white-space: nowrap; }
+  .sos a:hover { text-decoration: underline; }
+  #dir { display: none; }
+  .unit { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px; margin-bottom: 12px; }
+  .unit b { font-family: var(--serif); font-size: 20px; font-weight: 700; }
+  .unit small { color: var(--muted); margin-left: 8px; font-size: 14px; }
+  .unit ul { margin: 8px 0 0; padding-left: 20px; font-size: 15px; }
+  .unit li { cursor: pointer; margin: 2px 0; }
+  .unit li:hover { color: var(--navy); text-decoration: underline; }
+  .unit .meta a { text-decoration: underline; text-underline-offset: 3px; }
+  .meta { font-size: 14px; color: var(--muted); }
+
+  .where { margin-top: 14px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--card); }
+  .where-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 10px 16px; font-size: 14px; border-bottom: 1px solid var(--line); }
+  .where-head b { color: var(--navy); }
+  .where-head a { color: var(--navy); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; margin-left: 10px; white-space: nowrap; }
+  .map { position: relative; height: 260px; overflow: hidden; background: #eae6da; cursor: zoom-in; }
+  .map img { position: absolute; max-width: none; user-select: none; -webkit-user-drag: none; }
+  .pin { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;
+    background: var(--orange); border: 3px solid #fff; box-shadow: 0 0 0 0 rgba(232,103,60,.6); animation: ping 1.6s infinite; }
+  .pin-label { position: absolute; left: 50%; top: 50%; transform: translate(-50%, 16px); background: var(--orange); color: #fff;
+    font-size: 13px; padding: 2px 10px; border-radius: 8px; white-space: nowrap; font-weight: 700; }
+  @keyframes ping { 70% { box-shadow: 0 0 0 14px rgba(232,103,60,0); } 100% { box-shadow: 0 0 0 0 rgba(232,103,60,0); } }
+  @media (max-width: 640px) { header h1 { font-size: 22px; } nav button { font-size: 15px; padding: 8px 12px; } .bot { padding: 18px; } }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-in">
+<header>
+  <h1>東華問答小幫手</h1>
+  <span>國立東華大學各處室業務與聯絡方式</span>
+</header>
+<nav>
+  <button class="on" data-tab="chat">問問題</button>
+  <button data-tab="dir">處室總覽</button>
+</nav>
+</div></div>
+<main>
+  <section class="topics" id="topics"></section>
+  <section class="systems" id="systems">
+    <h2>在校生常用系統</h2>
+    <p>整理自東華大學官網首頁，點了會開新分頁。</p>
+    <div class="sgrid">
+      <a class="scard" target="_blank" rel="noopener" href="https://sys.ndhu.edu.tw/AA/calendar/?Lang=CHI"><b>校務行事曆 ↗</b><span>開學、選課、停修、考試、放假日期</span></a>
+      <a class="scard" target="_blank" rel="noopener" href="https://announce.ndhu.edu.tw/"><b>校園公告系統 ↗</b><span>各單位公告、工讀與獎學金</span></a>
+      <a class="scard" target="_blank" rel="noopener" href="https://sys.ndhu.edu.tw/AA/CLASS/subjselect/"><b>網路選課系統 ↗</b><span>預排、選課、加簽碼、停修碼</span></a>
+      <a class="scard" target="_blank" rel="noopener" href="https://sys.ndhu.edu.tw/CTE/Ed_StudP_WebSite/"><b>電子學習履歷 ↗</b><span>查成績、印在學證明</span></a>
+      <a class="scard" target="_blank" rel="noopener" href="https://elearn4.ndhu.edu.tw/moodle/"><b>東華e學苑 ↗</b><span>課程教材與作業</span></a>
+      <a class="scard" target="_blank" rel="noopener" href="https://rb033.ndhu.edu.tw/"><b>學雜費專區 ↗</b><span>繳費單下載與繳費資訊</span></a>
+      <a class="scard" target="_blank" rel="noopener" href="https://aa.ndhu.edu.tw/p/406-1004-257903,r1064.php"><b>學期註冊摘錄 ↗</b><span>本學期註冊須知</span></a>
+      <a class="scard" target="_blank" rel="noopener" href="https://rb005.ndhu.edu.tw/p/403-1005-402.php"><b>獎學金資訊 ↗</b><span>生活輔導組獎助學金公告</span></a>
+      <a class="scard" target="_blank" rel="noopener" href="https://ndhufreshman.ndhu.edu.tw/p/404-1159-100952.php?Lang=zh-tw"><b>學生宿舍 ↗</b><span>宿舍介紹與申請說明</span></a>
+      <a class="scard" target="_blank" rel="noopener" href="https://web.ndhu.edu.tw/SCR/pprz/Login.aspx"><b>東華 i 溝通平台 ↗</b><span>向學校反映意見</span></a>
+      <a class="scard" target="_blank" rel="noopener" href="https://web.ndhu.edu.tw/SA/GeoApp/"><b>平安系統 ↗</b><span>災害時回報平安</span></a>
+      <a class="scard" target="_blank" rel="noopener" href="https://web.ndhu.edu.tw/INC/gpt-ui/login?returnUrl=/"><b>NDHU-GPT ↗</b><span>學校提供的 AI 工具</span></a>
+      <a class="scard" target="_blank" rel="noopener" href="https://gms.ndhu.edu.tw/"><b>GMS 信箱說明 ↗</b><span>學校信箱帳號與密碼</span></a>
+      <a class="scard" target="_blank" rel="noopener" href="https://announce.ndhu.edu.tw/office365/enable.php"><b>啟用 Office 365 ↗</b><span>開設 o365 帳號</span></a>
+      <a class="scard" target="_blank" rel="noopener" href="https://lib.ndhu.edu.tw/"><b>圖書資源 ↗</b><span>館藏查詢與圖書館服務</span></a>
+      <a class="scard" target="_blank" rel="noopener" href="https://web.ndhu.edu.tw/articles"><b>東華法規 ↗</b><span>校內各項法規</span></a>
+      <a class="scard" target="_blank" rel="noopener" href="https://www.ndhu.edu.tw/p/406-1000-47512,r4958.php?Lang=zh-tw"><b>校園導覽 ↗</b><span>校園地圖與建築</span></a>
+      <a class="scard" target="_blank" rel="noopener" href="https://www.ndhu.edu.tw/p/412-1000-8827.php?Lang=zh-tw"><b>在校生專區 ↗</b><span>學校首頁的在校生入口</span></a>
+    </div>
+    <div class="sos"><b>緊急狀況</b>
+      <a href="tel:038906995">校安專線 24H：03-890-6995</a>
+      <a href="tel:0937295995">校安手機 24H：0937-295995</a>
+      <span>危急時請直接撥 <a href="tel:119">119</a> / <a href="tel:110">110</a></span></div>
+  </section>
+  <section id="chat"></section>
+  <section id="dir"></section>
+</main>
+<form id="f">
+  <div class="bar">
+    <input id="q" placeholder="例如：學生證遺失該怎麼辦？" autocomplete="off" autofocus>
+    <button>送出</button>
+  </div>
+</form>
+
+<script src="knowledge.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function telOf(x) {
+  if (!x) return "";
+  return /^\d{4}$/.test(x) ? "03-890-" + x : x;   // 四碼分機 → 完整電話
+}
+function telLink(x) {
+  const t = telOf(x);
+  const digits = t.replace(/[^\d]/g, "");
+  return /^\d{9,10}$/.test(digits) ? `<a href="tel:${digits}">${esc(t)}</a>` : esc(t);
+}
+
+function normalize(text) {
+  let t = text.toLowerCase().replace(/\s+/g, "");
+  for (const [k, v] of Object.entries(SYNONYMS)) t = t.split(k).join(k + v);
+  return t;
+}
+function bigrams(s) { const out = new Set(); for (let i = 0; i < s.length - 1; i++) out.add(s.slice(i, i + 2)); return out; }
+
+function search(text) {
+  const t = normalize(text);
+  const qb = bigrams(t);
+  return KB.map(e => {
+    let score = 0;
+    for (const k of e.kw) if (t.includes(k.toLowerCase())) score += k.length * 2;
+    // 情境詞：已對到關鍵字，且問題提到這個情境（如「宿舍」）時加分
+    if (score > 0 && e.ctx && e.ctx.some(c => t.includes(c.toLowerCase()))) score += 6;
+    for (const b of bigrams(e.q.toLowerCase())) if (qb.has(b)) score += 0.5;
+    return { e, score };
+  }).filter(r => r.score >= 2).sort((a, b) => b.score - a.score);
+}
+
+function unitLabel(name) {
+  const u = UNITS[name] || {};
+  return (u.parent ? u.parent + " " : "") + name;
+}
+
+function renderAnswer(e) {
+  const u = UNITS[e.unit] || {};
+  let h = `<span class="tag">${esc(unitLabel(e.unit))}</span><h3>${esc(e.q)}</h3><p>${esc(e.a)}</p>`;
+  if (e.steps) h += `<div class="sub">辦理步驟</div><ol class="steps">${e.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>`;
+  if (e.links) h += `<div class="links">${e.links.map(([n, u]) =>
+    `<a class="go" href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join("")}</div>`;
+  if (e.who.length) {
+    h += `<table><tr><th>承辦人</th><th>負責業務</th><th>電話</th><th>Email</th></tr>`;
+    for (const [n, d, tel, mail] of e.who)
+      h += `<tr><td>${esc(n)}</td><td>${esc(d)}</td><td>${telLink(tel)}</td><td>${mail ? `<a href="mailto:${esc(mail)}">${esc(mail)}</a>` : "—"}</td></tr>`;
+    h += `</table>`;
+  }
+  if (u.tel) h += `<p class="meta">單位電話：${esc(u.tel)}</p>`;
+  if (e.note) h += `<div class="note">提醒：${esc(e.note)}</div>`;
+  h += renderWhere(e.loc || LOCS[e.unit]);
+  h += `<div class="src">資料來源：<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.url)}</a></div>`;
+  return h;
+}
+
+// 地點：文字 + 官方校園平面圖（放大到該建築，紅點標示）
+const ZOOM = 2.4;   // 底圖放大倍率（相對於框的寬度）
+function renderWhere(loc) {
+  if (!loc) return "";
+  const [key, room] = loc;
+  const p = PLACES[key];
+  let h = `<div class="where"><div class="where-head"><span>📍 <b>${esc(room)}</b></span>`;
+  if (p) {
+    const g = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("國立東華大學 " + p.name.replace(/（.*）/, ""));
+    h += `<span><a href="${CAMPUS_MAP}" target="_blank" rel="noopener">看完整校園地圖</a><a href="${g}" target="_blank" rel="noopener">Google 地圖導航</a></span>`;
+  }
+  h += `</div>`;
+  if (p) h += `<div class="map" data-x="${p.x}" data-y="${p.y}" title="點一下看完整校園地圖">
+      <img src="${CAMPUS_MAP}" alt="東華大學校園導覽平面圖" onload="placeMap(this.parentNode)" onerror="this.parentNode.remove()">
+      <span class="pin"></span><span class="pin-label">${esc(p.no)} ${esc(p.name)}</span></div>`;
+  return h + `</div>`;
+}
+function placeMap(box) {
+  const img = box.querySelector("img");
+  if (!img || !img.naturalWidth) return;
+  const w = box.clientWidth * ZOOM, hgt = w * img.naturalHeight / img.naturalWidth;
+  img.style.width = w + "px";
+  img.style.left = (box.clientWidth / 2 - w * box.dataset.x / 100) + "px";
+  img.style.top = (box.clientHeight / 2 - hgt * box.dataset.y / 100) + "px";
+}
+window.addEventListener("resize", () => document.querySelectorAll(".map").forEach(placeMap));
+
+function chips(list) {
+  return `<div class="chips">${list.map(q => `<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>`;
+}
+
+function say(cls, html) {
+  const d = document.createElement("div");
+  d.className = cls; d.innerHTML = html;
+  $("#chat").appendChild(d);
+  d.scrollIntoView({ behavior: "smooth", block: "end" });
+}
+
+function ask(text) {
+  text = text.trim(); if (!text) return;
+  say("me", esc(text));
+  const hits = search(text);
+  if (!hits.length) {
+    say("bot", `<p>抱歉，我的資料裡找不到這個問題。可以換個說法，或直接打學校總機 <a href="tel:038903000">03-890-3000</a> 請總機轉接。</p>
+      <p class="more">你也可以到「處室總覽」看看各單位負責什麼。</p>`);
+    return;
+  }
+  let h = renderAnswer(hits[0].e);
+  // 只有在其他題目跟最佳答案一樣相關（分數接近）時才建議，避免把不相干的題目塞給使用者
+  const top = hits[0].score;
+  const rest = hits.slice(1).filter(r => r.score >= top * 0.75).slice(0, 3).map(r => r.e.q);
+  if (rest.length) h += `<div class="more">你可能也想問：</div>` + chips(rest);
+  say("bot", h);
+}
+
+// 開場
+say("bot", `<p>你好！我整理了東華各處室負責的業務和聯絡方式。直接打字問我，例如：</p>` +
+  chips(["學生證遺失該怎麼辦？", "宿舍怎麼申請？", "就學貸款怎麼辦理？", "怎麼線上請假？", "期中停修", "忘記校園信箱密碼", "想找人聊聊心情", "教室冷氣壞了"]));
+window.scrollTo(0, 0);
+
+// 依主題找答案（資料載入後才建立）
+let TOPICS = [];
+function buildTopics() {
+TOPICS = [
+  ["選課與學業", e => ["課務組"].includes(e.unit) && !/教室|行事曆|TA|助學金/.test(e.q) || /轉系|輔系|學碩|抵免|畢業資格|成績|預警|學習輔導|自主學習|e 學苑/.test(e.q)],
+  ["學籍與證件", e => e.unit === "註冊組" && !/轉系|輔系|學碩|抵免|畢業資格|成績|預警|緩繳/.test(e.q) || /學位服|招生/.test(e.q) || /成績單/.test(e.q)],
+  ["宿舍生活", e => /宿舍|租屋|退宿|住宿|行李/.test(e.q) && e.unit !== "經營保管組"],
+  ["獎助學金與繳費", e => /貸款|減免|助學|獎|急難|工讀|學雜費|學費|學分費/.test(e.q) && e.unit !== "人事室"],
+  ["生活大小事", e => /請假|平安保險|兵役|掉了|郵件|停車|學校總機/.test(e.q)],
+  ["身心健康與安全", e => ["衛生保健組", "心理諮商輔導中心", "資源教室", "校安中心"].includes(e.unit) || /性騷擾|霸凌|申訴|火災|實驗室/.test(e.q)],
+  ["校園設施與報修", e => /報修|壞了|電梯|樹木|借講堂|借上課教室|行事曆/.test(e.q) && !/網路/.test(e.q)],
+  ["社團與活動", e => e.unit === "課外活動組"],
+  ["資訊與網路", e => e.unit === "資訊服務"],
+  ["圖書館與學習空間", e => e.unit === "圖書服務" || /K 書/.test(e.q)],
+  ["交換與國際", e => e.unit === "國際事務處"],
+  ["研究、TA 與教職員", e => ["研究發展處", "人事室", "主計室", "永續發展中心"].includes(e.unit) || /教學助理|TA 培訓|學人宿舍/.test(e.q)],
+].map(([name, f]) => {
+  const qs = KB.filter(f);
+  const units = [...new Set(qs.map(e => e.unit))];
+  return { name, qs, units };
+});
+  $("#topics").innerHTML = `<h2>依主題找答案</h2><p>每個主題都列出負責的處室，點卡片看常見問題，或直接查聯絡方式。</p>
+    <div class="tgrid">${TOPICS.map((t, i) => `<div class="tcard" data-topic="${i}">
+      <h4>${esc(t.name)}</h4><div class="who">負責：${t.units.map(esc).join("、")}</div>
+      <div class="acts"><button class="tbtn" data-unitjump="${esc(t.units[0])}">聯絡處室</button><span class="tcount">${t.qs.length} 個問題</span></div></div>`).join("")}</div>`;
+}
+function showTopic(i) {
+  const t = TOPICS[i];
+  say("me", esc(t.name));
+  say("bot", `<span class="tag">${esc(t.units.join("、"))}</span><h3>${esc(t.name)}</h3><p>這個主題常見的問題，點一下就會回答：</p>` + chips(t.qs.map(e => e.q)));
+}
+
+// 處室總覽
+function buildDir() {
+  const groups = {};
+  for (const e of KB) (groups[e.unit] ||= []).push(e);
+  let h = "";
+  for (const [name, u] of Object.entries(UNITS)) {
+    const items = groups[name] || [];
+    h += `<div class="unit" data-unit="${esc(name)}"><b>${esc(name)}</b><small>${esc(u.parent || "")}</small>
+      <div class="meta">電話：${esc(u.tel)}${LOCS[name] ? "<br>📍 " + esc(LOCS[name][1]) : ""}　<a href="${esc(u.url)}" target="_blank" rel="noopener">網站</a></div>
+      ${items.length ? `<ul>${items.map(e => `<li data-q="${esc(e.q)}">${esc(e.q)}</li>`).join("")}</ul>` : ""}</div>`;
+  }
+  h += `<p class="meta">資料查詢日期：2026-12-08，來自各處室官網。人員與分機可能異動，以官網為準。</p>`;
+  $("#dir").innerHTML = h;
+}
+
+// ═════════ 第 2 課：從 Supabase 讀問答資料 ═════════
+// 這兩個是「公開用」的設定，放在網頁裡沒關係（資料庫有 RLS，只能讀不能改）
+const SUPABASE_URL = "https://bthbxfeymlnnrdxrbbmy.supabase.co";
+const SUPABASE_KEY = "sb_publishable_nKuYYWqSXp318aN7pKB_gg_MZdNNcwI";
+
+async function loadKB() {
+  try {
+    // 向 Supabase 要 kb 表格的全部資料，照 id 排序
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/kb?select=*&order=id`, {
+      headers: { apikey: SUPABASE_KEY }
+    });
+    if (!res.ok) throw new Error("Supabase 回應錯誤：HTTP " + res.status);
+    const rows = await res.json();
+    // 資料庫裡「沒有」用空陣列 [] 或 null 表示，網頁原本的寫法是「沒有這個欄位」，這裡轉換一下
+    KB = rows.map(r => ({
+      ...r,
+      steps: r.steps.length ? r.steps : undefined,
+      links: r.links.length ? r.links : undefined,
+      ctx: r.ctx.length ? r.ctx : undefined,
+      note: r.note || undefined,
+      loc: r.loc || undefined,
+    }));
+    KB_SOURCE = "Supabase";
+    console.log(`✅ 已從 Supabase 讀到 ${KB.length} 題`);
+  } catch (err) {
+    // 連不上（例如沒網路）就繼續用 knowledge.js 裡的備份資料
+    console.warn("⚠️ 連不到 Supabase，改用 knowledge.js 的備份資料", err);
+  }
+  buildTopics();
+  buildDir();
+}
+let KB_SOURCE = "knowledge.js（備份）";
+loadKB();
+
+function showTab(tab) {
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  $("#chat").style.display = tab === "chat" ? "flex" : "none";
+  $("#topics").style.display = tab === "chat" ? "block" : "none";
+  $("#systems").style.display = tab === "chat" ? "block" : "none";
+  $("#dir").style.display = tab === "dir" ? "block" : "none";
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+document.addEventListener("click", ev => {
+  const q = ev.target.closest("[data-q]");
+  if (q) { showTab("chat"); ask(q.dataset.q); return; }
+  const uj = ev.target.closest("[data-unitjump]");
+  if (uj) { showTab("dir"); const el = document.querySelector(`.unit[data-unit="${uj.dataset.unitjump}"]`); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  const tc = ev.target.closest("[data-topic]");
+  if (tc) { showTopic(+tc.dataset.topic); return; }
+  if (ev.target.closest(".map")) window.open(CAMPUS_MAP, "_blank", "noopener");
+});
+$("#f").onsubmit = ev => { ev.preventDefault(); ask($("#q").value); $("#q").value = ""; };
+</script>
+</body>
+</html>
