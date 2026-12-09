@@ -87,6 +87,10 @@
   .pq { flex: 1; font-weight: 500; }
   .pq small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
   .ptimes { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .fb { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 14px; color: var(--muted); }
+  .fb button { border: 1px solid var(--line); background: var(--paper); border-radius: 99px; padding: 5px 14px; font: inherit; font-size: 14px; cursor: pointer; color: var(--ink); }
+  .fb button:hover { border-color: var(--navy); color: var(--navy); }
+  .fb .thanks { color: var(--navy); font-weight: 500; }
   .topics h2 { font-family: var(--serif); font-weight: 900; font-size: 30px; margin: 0; letter-spacing: .02em; }
   .topics > p { margin: 2px 0 16px; color: var(--muted); font-size: 15px; }
   .tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
@@ -303,6 +307,9 @@ function ask(text) {
   const top = hits[0].score;
   const rest = hits.slice(1).filter(r => r.score >= top * 0.75).slice(0, 3).map(r => r.e.q);
   if (rest.length) h += `<div class="more">你可能也想問：</div>` + chips(rest);
+  // 第 6 課：回饋按鈕
+  h += `<div class="fb" data-kb="${hits[0].e.id}">這個回答有幫助嗎？
+    <button data-fb="1">👍 有幫助</button><button data-fb="0">👎 沒幫助</button></div>`;
   say("bot", h);
 }
 
@@ -452,6 +459,24 @@ function logUnanswered(text) {
   }).catch(() => {});
 }
 
+// ═════════ 第 6 課：「這個回答有幫助嗎？」 ═════════
+function sendFeedback(box, helpful) {
+  const kbId = +box.dataset.kb;
+  // 按完就把按鈕換成感謝文字，避免一直按
+  box.innerHTML = helpful
+    ? `<span class="thanks">謝謝你的回饋！</span>`
+    : `<span class="thanks">謝謝回饋，我們會改進這個回答。</span>急的話可以直接打上面的處室電話問問看。`;
+  // 同一台裝置、同一題，一天只算一次
+  const key = `fb:${kbId}:${new Date().toISOString().slice(0, 10)}`;
+  if (localStorage.getItem(key)) return;
+  localStorage.setItem(key, "1");
+  fetch(`${SUPABASE_URL}/rest/v1/feedback`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ kb_id: kbId, helpful }),
+  }).catch(() => {});
+}
+
 function showTab(tab) {
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   $("#chat").style.display = tab === "chat" ? "flex" : "none";
@@ -462,6 +487,8 @@ function showTab(tab) {
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
 document.addEventListener("click", ev => {
+  const fb = ev.target.closest("[data-fb]");
+  if (fb) { sendFeedback(fb.closest(".fb"), fb.dataset.fb === "1"); return; }
   const q = ev.target.closest("[data-q]");
   if (q) { showTab("chat"); ask(q.dataset.q); return; }
   const uj = ev.target.closest("[data-unitjump]");
