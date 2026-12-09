@@ -292,7 +292,8 @@ function ask(text) {
   say("me", esc(text));
   const hits = search(text);
   if (!hits.length) {
-    say("bot", `<p>抱歉，我的資料裡找不到這個問題。可以換個說法，或直接打學校總機 <a href="tel:038903000">03-890-3000</a> 請總機轉接。</p>
+    logUnanswered(text);   // 第 5 課：記下答不出來的問題
+    say("bot", `<p>抱歉，我的資料裡找不到這個問題，我已經把它記下來，之後會補上。可以換個說法，或直接打學校總機 <a href="tel:038903000">03-890-3000</a> 請總機轉接。</p>
       <p class="more">你也可以到「處室總覽」看看各單位負責什麼。</p>`);
     return;
   }
@@ -428,6 +429,28 @@ async function loadPopular() {
   }
 }
 loadPopular();
+
+// ═════════ 第 5 課：記錄答不出來的問題 ═════════
+// 先把個資遮掉再送出（資料庫那邊還會再遮一次，雙重保險）
+function maskPersonalInfo(t) {
+  return t
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[Email]")
+    .replace(/[A-Za-z][12]\d{8}/g, "[身分證]")
+    .replace(/09\d{2}-?\d{3}-?\d{3}/g, "[電話]")
+    .replace(/\d{6,}/g, "[數字]");
+}
+function logUnanswered(text) {
+  const q = maskPersonalInfo(text).slice(0, 100);
+  // 同一台裝置、同一句話，一天只記一次
+  const key = `unans:${q}:${new Date().toISOString().slice(0, 10)}`;
+  if (localStorage.getItem(key)) return;
+  localStorage.setItem(key, "1");
+  fetch(`${SUPABASE_URL}/rest/v1/unanswered`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ question: q }),
+  }).catch(() => {});
+}
 
 function showTab(tab) {
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
