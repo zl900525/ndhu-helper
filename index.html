@@ -74,6 +74,19 @@
   .bar button:hover { filter: brightness(1.06); }
 
   .topics { margin: 6px 0 4px; }
+  .popular { margin: 6px 0 34px; display: none; }
+  .popular h2 { font-family: var(--serif); font-weight: 900; font-size: 30px; margin: 0; letter-spacing: .02em; }
+  .popular > p { margin: 2px 0 16px; color: var(--muted); font-size: 15px; }
+  .plist { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
+  .pitem { display: flex; align-items: center; gap: 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px 16px; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+  .pitem:hover { border-color: var(--navy); box-shadow: 0 6px 18px rgba(14,79,107,.1); }
+  .prank { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--navy-soft); color: var(--navy);
+    display: grid; place-items: center; font-weight: 700; font-size: 15px; }
+  .pitem:nth-child(-n+3) .prank { background: var(--orange); color: #fff; }
+  .pq { flex: 1; font-weight: 500; }
+  .pq small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+  .ptimes { color: var(--muted); font-size: 13px; white-space: nowrap; }
   .topics h2 { font-family: var(--serif); font-weight: 900; font-size: 30px; margin: 0; letter-spacing: .02em; }
   .topics > p { margin: 2px 0 16px; color: var(--muted); font-size: 15px; }
   .tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
@@ -137,6 +150,7 @@
 </nav>
 </div></div>
 <main>
+  <section class="popular" id="popular"></section>
   <section class="topics" id="topics"></section>
   <section class="systems" id="systems">
     <h2>在校生常用系統</h2>
@@ -282,6 +296,7 @@ function ask(text) {
       <p class="more">你也可以到「處室總覽」看看各單位負責什麼。</p>`);
     return;
   }
+  logAsk(hits[0].e.id);   // 第 4 課：記錄這次回答了哪一題
   let h = renderAnswer(hits[0].e);
   // 只有在其他題目跟最佳答案一樣相關（分數接近）時才建議，避免把不相干的題目塞給使用者
   const top = hits[0].score;
@@ -374,12 +389,51 @@ async function loadKB() {
   buildDir();
 }
 let KB_SOURCE = "knowledge.js（備份）";
+KB.forEach((e, i) => { if (e.id == null) e.id = i + 1; });   // 備份資料也給編號（跟資料庫一致）
 loadKB();
+
+// ═════════ 第 4 課：記錄提問、顯示「大家常問」 ═════════
+// 只記「回答了哪一題」，不記同學打的原文。同一台裝置同一題一天只算一次，避免重複灌票
+function logAsk(kbId) {
+  if (!kbId) return;
+  const key = `asked:${kbId}:${new Date().toISOString().slice(0, 10)}`;
+  if (localStorage.getItem(key)) return;
+  localStorage.setItem(key, "1");
+  fetch(`${SUPABASE_URL}/rest/v1/ask_log`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ kb_id: kbId }),
+  }).catch(() => {});   // 記錄失敗也不影響使用者
+}
+
+async function loadPopular() {
+  try {
+    // 呼叫資料庫裡的統計函式：最近 30 天、前 8 名
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/popular_questions`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ days: 30, lim: 8 }),
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const rows = await res.json();
+    if (!rows.length) return;   // 還沒有人問過就先不顯示
+    $("#popular").innerHTML = `<h2>大家常問的問題</h2><p>最近 30 天同學最常查的問題，點一下就會回答。</p>
+      <div class="plist">${rows.map((r, i) => `<div class="pitem" data-q="${esc(r.q)}">
+        <span class="prank">${i + 1}</span>
+        <span class="pq">${esc(r.q)}<small>${esc(unitLabel(r.unit))}</small></span>
+        <span class="ptimes">${r.times} 次</span></div>`).join("")}</div>`;
+    $("#popular").style.display = "block";
+  } catch (err) {
+    console.warn("⚠️ 讀不到「大家常問」", err);
+  }
+}
+loadPopular();
 
 function showTab(tab) {
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   $("#chat").style.display = tab === "chat" ? "flex" : "none";
   $("#topics").style.display = tab === "chat" ? "block" : "none";
+  $("#popular").style.display = tab === "chat" && $("#popular").innerHTML ? "block" : "none";
   $("#systems").style.display = tab === "chat" ? "block" : "none";
   $("#dir").style.display = tab === "dir" ? "block" : "none";
 }
