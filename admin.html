@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>東華問答小幫手｜管理後台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<style>
+  :root {
+    --navy: #0e4f6b; --navy-2: #2b6782; --navy-soft: #dce9f0;
+    --bg: #f6f1ea; --paper: #ffffff; --card: #f6f0e8; --ink: #1d2b33; --muted: #5d6870;
+    --line: #e7ddd0; --orange: #e8673c; --red: #c0392b; --green: #2e7d4f;
+    --serif: "Noto Serif TC", "PMingLiU", serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; line-height: 1.65; }
+  .topbar { background: var(--navy); color: #fff; }
+  .topbar-in { max-width: 1100px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .topbar h1 { margin: 0; font-family: var(--serif); font-weight: 900; font-size: 24px; }
+  .topbar h1 small { font-family: "Noto Sans TC", sans-serif; font-weight: 500; font-size: 14px; opacity: .8; margin-left: 8px; }
+  .who-am-i { font-size: 14px; opacity: .9; display: flex; align-items: center; gap: 10px; }
+  .who-am-i button { background: rgba(255,255,255,.12); color: #fff; border: 0; border-radius: 10px; padding: 6px 12px; font: inherit; cursor: pointer; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+  h2 { font-family: var(--serif); font-weight: 900; font-size: 26px; margin: 0 0 4px; }
+  .hint { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; margin-bottom: 18px; }
+  input, textarea, select { width: 100%; font: inherit; font-size: 15px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+  input:focus, textarea:focus, select:focus { outline: 0; border-color: var(--navy); }
+  textarea { resize: vertical; min-height: 80px; }
+  label { display: block; font-weight: 500; font-size: 14px; margin: 12px 0 4px; }
+  label small { color: var(--muted); font-weight: 400; }
+  .btn { border: 0; background: var(--navy); color: #fff; font: inherit; font-weight: 700; padding: 9px 18px; border-radius: 10px; cursor: pointer; }
+  .btn:hover { filter: brightness(1.1); }
+  .btn.light { background: var(--navy-soft); color: var(--navy); }
+  .btn.danger { background: #fbe3df; color: var(--red); }
+  .btn.small { padding: 5px 12px; font-size: 13px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .msg { margin-top: 10px; font-size: 14px; }
+  .msg.err { color: var(--red); }
+  .msg.ok { color: var(--green); }
+  #login { max-width: 420px; margin: 60px auto; }
+  #app { display: none; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+  .tabs button { border: 1px solid var(--line); background: var(--paper); border-radius: 99px; padding: 8px 16px; font: inherit; font-size: 15px; cursor: pointer; color: var(--ink); }
+  .tabs button.on { background: var(--navy); color: #fff; border-color: var(--navy); font-weight: 700; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .stat b { display: block; font-size: 30px; font-family: var(--serif); color: var(--navy); }
+  .stat span { color: var(--muted); font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  th, td { text-align: left; padding: 9px 10px; border-top: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; font-size: 13px; border-top: 0; }
+  td.num { white-space: nowrap; }
+  .bad { color: var(--red); font-weight: 700; }
+  .row-actions { white-space: nowrap; }
+  .kb-list { max-height: 560px; overflow: auto; }
+  .kb-item { padding: 10px 12px; border-top: 1px solid var(--line); cursor: pointer; display: flex; gap: 10px; }
+  .kb-item:hover { background: var(--card); }
+  .kb-item.sel { background: var(--navy-soft); }
+  .kb-item small { color: var(--muted); white-space: nowrap; }
+  .two { display: grid; grid-template-columns: 1fr 1.3fr; gap: 18px; align-items: start; }
+  .empty { color: var(--muted); padding: 10px 0; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } main { padding: 16px 12px; } .card { padding: 16px; } }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-in">
+  <h1>東華問答小幫手<small>管理後台</small></h1>
+  <div class="who-am-i" id="whoami"></div>
+</div></div>
+
+<main>
+  <!-- ① 登入畫面 -->
+  <div class="card" id="login">
+    <h2>管理員登入</h2>
+    <p class="hint">只有管理員帳號可以進入。帳號在 Supabase 的 Authentication 建立。</p>
+    <form id="loginForm">
+      <label>Email</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label>密碼</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <div style="margin-top:16px"><button class="btn" id="loginBtn">登入</button></div>
+      <div class="msg" id="loginMsg"></div>
+    </form>
+  </div>
+
+  <!-- ② 登入後的後台 -->
+  <div id="app">
+    <div class="tabs">
+      <button data-tab="overview" class="on">總覽</button>
+      <button data-tab="unanswered">答不出來的問題</button>
+      <button data-tab="feedback">回答評價 👍👎</button>
+      <button data-tab="kb">問答管理</button>
+    </div>
+    <section data-panel="overview"></section>
+    <section data-panel="unanswered" hidden></section>
+    <section data-panel="feedback" hidden></section>
+    <section data-panel="kb" hidden></section>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="knowledge.js"></script>   <!-- 只用到裡面的處室清單 UNITS -->
+<script>
+// ═════════ 第 8 課：管理員後台 ═════════
+const SUPABASE_URL = "https://bthbxfeymlnnrdxrbbmy.supabase.co";
+const SUPABASE_KEY = "sb_publishable_nKuYYWqSXp318aN7pKB_gg_MZdNNcwI";
+// supabase-js 會幫我們處理登入狀態（記住登入、自動續期）
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const daysAgo = n => new Date(Date.now() - n * 864e5).toISOString();
+const fmtTime = t => new Date(t).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+let KBROWS = [];   // 從資料庫讀到的問答
+
+// ─── 登入 / 登出 ───
+$("#loginForm").onsubmit = async ev => {
+  ev.preventDefault();
+  $("#loginBtn").disabled = true;
+  $("#loginMsg").className = "msg"; $("#loginMsg").textContent = "登入中…";
+  const { error } = await db.auth.signInWithPassword({ email: $("#email").value.trim(), password: $("#password").value });
+  $("#loginBtn").disabled = false;
+  if (error) { $("#loginMsg").className = "msg err"; $("#loginMsg").textContent = "登入失敗：帳號或密碼錯誤"; return; }
+  $("#password").value = "";
+  enter();
+};
+
+async function logout() {
+  await db.auth.signOut();
+  location.reload();
+}
+
+// 進入後台前，先確認「已登入」而且「是管理員」
+async function enter() {
+  const { data: { session } } = await db.auth.getSession();
+  if (!session) { $("#login").style.display = "block"; $("#app").style.display = "none"; return; }
+  const { data: ok, error } = await db.rpc("is_admin");
+  if (error || !ok) {
+    $("#loginMsg").className = "msg err";
+    $("#loginMsg").textContent = "這個帳號不是管理員。";
+    await db.auth.signOut();
+    return;
+  }
+  $("#whoami").innerHTML = `${esc(session.user.email)} <button id="logoutBtn">登出</button>`;
+  $("#logoutBtn").onclick = logout;
+  $("#login").style.display = "none";
+  $("#app").style.display = "block";
+  await loadKB();
+  showTab("overview");
+}
+
+// ─── 分頁 ───
+const loaders = { overview: loadOverview, unanswered: loadUnanswered, feedback: loadFeedback, kb: renderKBTab };
+function showTab(name) {
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  document.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== name);
+  loaders[name]();
+}
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+async function loadKB() {
+  const { data, error } = await db.from("kb").select("*").order("id");
+  if (!error) KBROWS = data;
+}
+const qOf = id => (KBROWS.find(k => k.id === id) || {}).q || `（第 ${id} 題，已刪除）`;
+
+// ─── 總覽 ───
+async function loadOverview() {
+  const box = $('[data-panel="overview"]');
+  box.innerHTML = `<div class="card"><p class="hint">讀取中…</p></div>`;
+  const since = daysAgo(30);
+  // head: true 代表只要「數量」，不用把資料抓回來
+  const [asks, unans, good, bad, pop] = await Promise.all([
+    db.from("ask_log").select("*", { count: "exact", head: true }).gte("created_at", since),
+    db.from("unanswered").select("*", { count: "exact", head: true }),
+    db.from("feedback").select("*", { count: "exact", head: true }).eq("helpful", true).gte("created_at", since),
+    db.from("feedback").select("*", { count: "exact", head: true }).eq("helpful", false).gte("created_at", since),
+    db.rpc("popular_questions", { days: 30, lim: 10 }),
+  ]);
+  box.innerHTML = `
+    <div class="card">
+      <h2>總覽</h2><p class="hint">最近 30 天的使用狀況</p>
+      <div class="stats">
+        <div class="stat"><b>${asks.count ?? "—"}</b><span>次提問（有找到答案）</span></div>
+        <div class="stat"><b>${unans.count ?? "—"}</b><span>則答不出來的問題（待處理）</span></div>
+        <div class="stat"><b>${good.count ?? "—"}</b><span>個 👍 有幫助</span></div>
+        <div class="stat"><b>${bad.count ?? "—"}</b><span>個 👎 沒幫助</span></div>
+        <div class="stat"><b>${KBROWS.length}</b><span>題問答在資料庫裡</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>熱門問題 Top 10</h2><p class="hint">最近 30 天被問最多次的問題</p>
+      ${pop.data && pop.data.length ? `<table><tr><th>#</th><th>問題</th><th>負責單位</th><th>次數</th></tr>
+        ${pop.data.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.q)}</td><td>${esc(r.unit)}</td><td class="num">${r.times}</td></tr>`).join("")}</table>`
+        : `<div class="empty">還沒有資料。</div>`}
+    </div>`;
+}
+
+// ─── 答不出來的問題 ───
+async function loadUnanswered() {
+  const box = $('[data-panel="unanswered"]');
+  box.innerHTML = `<div class="card"><p class="hint">讀取中…</p></div>`;
+  const { data, error } = await db.from("unanswered").select("question, created_at").order("created_at", { ascending: false }).limit(1000);
+  if (error) { box.innerHTML = `<div class="card msg err">讀取失敗：${esc(error.message)}</div>`; return; }
+  // 同樣的問題合併在一起計算次數
+  const groups = {};
+  for (const r of data) {
+    const g = groups[r.question] ||= { question: r.question, times: 0, last: r.created_at };
+    g.times++;
+  }
+  const rows = Object.values(groups).sort((a, b) => b.times - a.times || b.last.localeCompare(a.last));
+  box.innerHTML = `<div class="card">
+    <h2>答不出來的問題</h2>
+    <p class="hint">小幫手找不到答案的問題（個資已遮罩）。補好問答後，按「已處理」把它從清單移除。</p>
+    ${rows.length ? `<table><tr><th>問題</th><th>次數</th><th>最近一次</th><th></th></tr>
+      ${rows.map((r, i) => `<tr><td>${esc(r.question)}</td><td class="num">${r.times}</td><td class="num">${fmtTime(r.last)}</td>
+        <td class="row-actions"><button class="btn small light" data-new="${i}">新增成問答</button>
+        <button class="btn small danger" data-done="${i}">已處理</button></td></tr>`).join("")}</table>`
+      : `<div class="empty">目前沒有答不出來的問題 🎉</div>`}
+  </div>`;
+  box.querySelectorAll("[data-done]").forEach(b => b.onclick = async () => {
+    const q = rows[+b.dataset.done].question;
+    if (!confirm(`把「${q}」從清單移除？`)) return;
+    const { error } = await db.from("unanswered").delete().eq("question", q);
+    if (error) alert("刪除失敗：" + error.message); else loadUnanswered();
+  });
+  box.querySelectorAll("[data-new]").forEach(b => b.onclick = () => {
+    showTab("kb");
+    editKB(null, rows[+b.dataset.new].question);
+  });
+}
+
+// ─── 回答評價 ───
+async function loadFeedback() {
+  const box = $('[data-panel="feedback"]');
+  box.innerHTML = `<div class="card"><p class="hint">讀取中…</p></div>`;
+  const { data, error } = await db.from("feedback").select("kb_id, helpful").limit(5000);
+  if (error) { box.innerHTML = `<div class="card msg err">讀取失敗：${esc(error.message)}</div>`; return; }
+  const stat = {};
+  for (const r of data) {
+    const s = stat[r.kb_id] ||= { id: r.kb_id, good: 0, bad: 0 };
+    r.helpful ? s.good++ : s.bad++;
+  }
+  const rows = Object.values(stat).map(s => ({ ...s, pct: Math.round(100 * s.bad / (s.good + s.bad)) }))
+    .sort((a, b) => b.pct - a.pct || b.bad - a.bad);
+  box.innerHTML = `<div class="card">
+    <h2>回答評價 👍👎</h2>
+    <p class="hint">「沒幫助%」高的排前面，這些回答最需要改寫。點「修改」直接編輯。</p>
+    ${rows.length ? `<table><tr><th>問題</th><th>👍</th><th>👎</th><th>沒幫助%</th><th></th></tr>
+      ${rows.map(r => `<tr><td>${esc(qOf(r.id))}</td><td class="num">${r.good}</td><td class="num">${r.bad}</td>
+        <td class="num ${r.pct >= 50 ? "bad" : ""}">${r.pct}%</td>
+        <td><button class="btn small light" data-edit="${r.id}">修改</button></td></tr>`).join("")}</table>`
+      : `<div class="empty">還沒有人評價。</div>`}
+  </div>`;
+  box.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => { showTab("kb"); editKB(+b.dataset.edit); });
+}
+
+// ─── 問答管理（新增、修改、刪除） ───
+function renderKBTab() {
+  const box = $('[data-panel="kb"]');
+  if (box.innerHTML) { renderKBList(); return; }
+  box.innerHTML = `<div class="two">
+    <div class="card">
+      <h2>問答清單</h2>
+      <p class="hint">共 <span id="kbCount"></span> 題，點一題來修改。</p>
+      <div style="display:flex; gap:8px; margin-bottom:10px">
+        <input id="kbSearch" placeholder="搜尋問題或單位…">
+        <button class="btn" id="kbNew" style="white-space:nowrap">＋ 新增</button>
+      </div>
+      <div class="kb-list" id="kbList"></div>
+    </div>
+    <div class="card" id="kbForm"><h2>編輯問答</h2><p class="hint">從左邊選一題，或按「＋ 新增」。</p></div>
+  </div>`;
+  $("#kbSearch").oninput = renderKBList;
+  $("#kbNew").onclick = () => editKB(null);
+  renderKBList();
+}
+let editingId = null;
+function renderKBList() {
+  const k = ($("#kbSearch")?.value || "").trim().toLowerCase();
+  const list = KBROWS.filter(r => !k || r.q.toLowerCase().includes(k) || r.unit.includes(k) || r.kw.some(w => w.toLowerCase().includes(k)));
+  $("#kbCount").textContent = KBROWS.length;
+  $("#kbList").innerHTML = list.map(r => `<div class="kb-item ${r.id === editingId ? "sel" : ""}" data-id="${r.id}">
+    <small>#${r.id}</small><span style="flex:1">${esc(r.q)}</span><small>${esc(r.unit)}</small></div>`).join("") || `<div class="empty">找不到。</div>`;
+  $("#kbList").querySelectorAll(".kb-item").forEach(el => el.onclick = () => editKB(+el.dataset.id));
+}
+
+function editKB(id, presetQ = "") {
+  editingId = id;
+  renderKBList();
+  const r = id ? KBROWS.find(x => x.id === id) : { q: presetQ, unit: "", kw: [], a: "", steps: [], url: "", note: "" };
+  const units = Object.keys(typeof UNITS !== "undefined" ? UNITS : {});
+  $("#kbForm").innerHTML = `
+    <h2>${id ? `修改第 ${id} 題` : "新增問答"}</h2>
+    <label>問題標題</label><input id="f_q" value="${esc(r.q)}">
+    <label>負責單位</label>
+    <select id="f_unit">${["", ...units].map(u => `<option ${u === r.unit ? "selected" : ""} value="${esc(u)}">${esc(u || "（請選擇）")}</option>`).join("")}</select>
+    <label>關鍵字 <small>用逗號分開，例如：學生證, 補發學生證, 學生卡（小幫手靠這個找答案，越多越好）</small></label>
+    <input id="f_kw" value="${esc(r.kw.join(", "))}">
+    <label>回答</label><textarea id="f_a" rows="4">${esc(r.a)}</textarea>
+    <label>辦理步驟 <small>一行一個步驟，沒有就留空</small></label>
+    <textarea id="f_steps" rows="4">${esc((r.steps || []).join("\n"))}</textarea>
+    <label>提醒 <small>選填</small></label><input id="f_note" value="${esc(r.note)}">
+    <label>資料來源網址</label><input id="f_url" value="${esc(r.url)}" placeholder="https://">
+    <div style="display:flex; gap:8px; margin-top:16px; flex-wrap:wrap">
+      <button class="btn" id="f_save">${id ? "儲存修改" : "新增"}</button>
+      ${id ? `<button class="btn danger" id="f_del">刪除這題</button>` : ""}
+    </div>
+    <div class="msg" id="f_msg"></div>
+    ${id ? `<p class="hint" style="margin-top:14px">承辦人、線上系統連結、地點這些欄位比較複雜，請到 Supabase 的 Table Editor 修改。</p>` : ""}`;
+  $("#f_save").onclick = () => saveKB(id);
+  if (id) $("#f_del").onclick = () => deleteKB(id);
+  $("#kbForm").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function saveKB(id) {
+  const msg = $("#f_msg");
+  const row = {
+    q: $("#f_q").value.trim(),
+    unit: $("#f_unit").value,
+    kw: $("#f_kw").value.split(/[,，、]/).map(s => s.trim()).filter(Boolean),
+    a: $("#f_a").value.trim(),
+    steps: $("#f_steps").value.split("\n").map(s => s.trim()).filter(Boolean),
+    note: $("#f_note").value.trim() || null,
+    url: $("#f_url").value.trim() || null,
+  };
+  if (!row.q || !row.unit || !row.a || !row.kw.length) {
+    msg.className = "msg err"; msg.textContent = "問題標題、負責單位、關鍵字、回答都要填。"; return;
+  }
+  let res;
+  if (id) {
+    res = await db.from("kb").update(row).eq("id", id).select();
+  } else {
+    const newId = Math.max(0, ...KBROWS.map(k => k.id)) + 1;   // 新題號 = 目前最大題號 + 1
+    res = await db.from("kb").insert({ id: newId, ...row }).select();
+  }
+  if (res.error || !res.data.length) {
+    msg.className = "msg err"; msg.textContent = "儲存失敗：" + (res.error ? res.error.message : "沒有權限"); return;
+  }
+  await loadKB();
+  editKB(res.data[0].id);
+  $("#f_msg").className = "msg ok";
+  $("#f_msg").textContent = "✅ 已儲存！網站重新整理後就會看到。";
+}
+
+async function deleteKB(id) {
+  if (!confirm(`確定要刪除第 ${id} 題「${qOf(id)}」嗎？刪除後無法復原，這題的提問紀錄和評價也會一起刪掉。`)) return;
+  const { error } = await db.from("kb").delete().eq("id", id);
+  if (error) { alert("刪除失敗：" + error.message); return; }
+  await loadKB();
+  editingId = null;
+  renderKBList();
+  $("#kbForm").innerHTML = `<h2>編輯問答</h2><p class="msg ok">已刪除第 ${id} 題。</p>`;
+}
+
+// 打開頁面時：如果之前登入過，直接進入後台
+enter();
+</script>
+</body>
+</html>
