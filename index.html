@@ -139,7 +139,67 @@
   .pin-label { position: absolute; left: 50%; top: 50%; transform: translate(-50%, 16px); background: var(--orange); color: #fff;
     font-size: 13px; padding: 2px 10px; border-radius: 8px; white-space: nowrap; font-weight: 700; }
   @keyframes ping { 70% { box-shadow: 0 0 0 14px rgba(232,103,60,0); } 100% { box-shadow: 0 0 0 0 rgba(232,103,60,0); } }
-  @media (max-width: 640px) { header h1 { font-size: 22px; } nav button { font-size: 15px; padding: 8px 12px; } .bot { padding: 18px; } }
+  /* ═══ 第 7 課：手機版（螢幕寬度 640px 以下才套用） ═══ */
+  @media (max-width: 640px) {
+    /* 頂端：縮小標題和山形波浪，少佔一點畫面 */
+    .topbar { padding-bottom: 30px; }
+    .topbar::before, .topbar::after { height: 30px; }
+    .topbar-in { padding: 12px 16px 0; gap: 8px; }
+    header h1 { font-size: 22px; }
+    header span { font-size: 13px; }
+    nav button { font-size: 15px; padding: 7px 14px; }
+    main { padding: 10px 14px 130px; }
+
+    /* 標題字小一點 */
+    .popular h2, .topics h2, .systems h2 { font-size: 24px; }
+    .popular > p, .topics > p, .systems > p { font-size: 14px; margin-bottom: 12px; }
+
+    /* 大家常問：一欄 */
+    .plist { grid-template-columns: 1fr; }
+    .pitem { padding: 10px 12px; gap: 10px; }
+
+    /* 依主題找答案：一排兩張，卡片縮小 */
+    .tgrid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tcard { padding: 14px 14px 12px; border-radius: 14px; }
+    .tcard h4 { font-size: 17px; margin-bottom: 4px; }
+    .tcard .who { font-size: 12.5px; line-height: 1.55; }
+    .tcard .acts { margin-top: 10px; gap: 6px; }
+    .tbtn { font-size: 13px; padding: 5px 11px; }
+    .tcount { font-size: 12px; }
+
+    /* 常用系統：一排兩張 */
+    .systems { margin-top: 30px; }
+    .sgrid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .scard { padding: 12px 13px; }
+    .scard b { font-size: 15px; }
+    .scard span { font-size: 12.5px; }
+
+    /* 緊急狀況：直排，電話好按 */
+    .sos { flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px 18px; font-size: 15.5px; }
+    .sos b { font-size: 19px; }
+
+    /* 回答卡片 */
+    .bot { padding: 16px; border-radius: 16px; }
+    .bot h3 { font-size: 19px; }
+    .go { font-size: 14px; padding: 9px 13px; }
+    .map { height: 210px; }
+
+    /* 承辦人表格：手機上改成一人一張小卡，不會被切掉 */
+    table, tbody, tr, td { display: block; width: 100%; }
+    table tr:first-child { display: none; }
+    table tr { padding: 10px 12px; border-top: 1px solid var(--line); }
+    table tr:nth-child(2) { border-top: 0; }
+    td { border: 0; padding: 1px 0; white-space: normal !important; }
+    td:first-child { font-weight: 700; font-size: 15px; }
+    td[data-label]::before { content: attr(data-label) "："; color: var(--muted); font-size: 13px; }
+    td a { white-space: normal; word-break: break-all; }
+
+    /* 輸入列：送出按鈕不再被擠成直的 */
+    form { padding: 18px 12px calc(12px + env(safe-area-inset-bottom)); }
+    .bar { gap: 8px; }
+    .bar input { min-width: 0; font-size: 16px; padding: 12px 14px; }
+    .bar button { flex: none; white-space: nowrap; font-size: 16px; padding: 0 18px; }
+  }
 </style>
 </head>
 <body>
@@ -243,7 +303,7 @@ function renderAnswer(e) {
   if (e.who.length) {
     h += `<table><tr><th>承辦人</th><th>負責業務</th><th>電話</th><th>Email</th></tr>`;
     for (const [n, d, tel, mail] of e.who)
-      h += `<tr><td>${esc(n)}</td><td>${esc(d)}</td><td>${telLink(tel)}</td><td>${mail ? `<a href="mailto:${esc(mail)}">${esc(mail)}</a>` : "—"}</td></tr>`;
+      h += `<tr><td>${esc(n)}</td><td data-label="負責業務">${esc(d)}</td><td data-label="電話">${telLink(tel)}</td><td data-label="Email">${mail ? `<a href="mailto:${esc(mail)}">${esc(mail)}</a>` : "—"}</td></tr>`;
     h += `</table>`;
   }
   if (u.tel) h += `<p class="meta">單位電話：${esc(u.tel)}</p>`;
