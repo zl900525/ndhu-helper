@@ -78,9 +78,10 @@
     <p class="hint">只有管理員帳號可以進入。帳號在 Supabase 的 Authentication 建立。</p>
     <form id="loginForm">
       <label>Email</label>
-      <input id="email" type="email" autocomplete="username" required>
+      <input id="email" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" required>
       <label>密碼</label>
-      <input id="password" type="password" autocomplete="current-password" required>
+      <input id="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+      <label style="font-weight:400; font-size:13px; display:flex; gap:6px; align-items:center"><input type="checkbox" id="showPw" style="width:auto"> 顯示密碼（確認有沒有打錯）</label>
       <div style="margin-top:16px"><button class="btn" id="loginBtn">登入</button></div>
       <div class="msg" id="loginMsg"></div>
     </form>
@@ -121,9 +122,20 @@ $("#loginForm").onsubmit = async ev => {
   ev.preventDefault();
   $("#loginBtn").disabled = true;
   $("#loginMsg").className = "msg"; $("#loginMsg").textContent = "登入中…";
-  const { error } = await db.auth.signInWithPassword({ email: $("#email").value.trim(), password: $("#password").value });
+  // 手機鍵盤常會把第一個字母自動變大寫，所以 Email 一律轉小寫
+  const { error } = await db.auth.signInWithPassword({ email: $("#email").value.trim().toLowerCase(), password: $("#password").value });
   $("#loginBtn").disabled = false;
-  if (error) { $("#loginMsg").className = "msg err"; $("#loginMsg").textContent = "登入失敗：帳號或密碼錯誤"; return; }
+  if (error) {
+    // 把 Supabase 的錯誤原因翻成中文，方便找問題
+    const m = error.message || "";
+    const why = /invalid login credentials/i.test(m) ? "Email 或密碼不對（注意大小寫、有沒有多打空白）"
+      : /not confirmed/i.test(m) ? "這個帳號還沒驗證，請到 Supabase 的 Authentication → Users 確認帳號"
+      : /rate limit|too many/i.test(m) ? "嘗試太多次了，請等幾分鐘再試"
+      : /fetch|network/i.test(m) ? "連不上網路，請檢查手機網路"
+      : m;
+    $("#loginMsg").className = "msg err"; $("#loginMsg").textContent = "登入失敗：" + why;
+    return;
+  }
   $("#password").value = "";
   enter();
 };
@@ -355,6 +367,8 @@ async function deleteKB(id) {
   renderKBList();
   $("#kbForm").innerHTML = `<h2>編輯問答</h2><p class="msg ok">已刪除第 ${id} 題。</p>`;
 }
+
+$("#showPw").onchange = e => $("#password").type = e.target.checked ? "text" : "password";
 
 // 打開頁面時：如果之前登入過，直接進入後台
 enter();
